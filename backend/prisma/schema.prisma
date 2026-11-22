@@ -1,0 +1,27 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum VillainCategory {
+  Villain
+  Mastermind
+  Supervillain
+}
+
+model Villain {
+  id         Int             @id @default(autoincrement())
+  name       String          @unique @db.VarChar(50)
+  category   VillainCategory
+  hp         Int
+  cards      String          @db.VarChar(100)
+  strategy   String          @db.VarChar(220)
+  isDefeated Boolean         @default(false)
+  createdAt  DateTime        @default(now())
+
+  @@map("villains")
+}

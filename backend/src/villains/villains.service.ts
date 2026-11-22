@@ -1,62 +1,103 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common'
+import { Prisma, type Villain as PrismaVillain } from '../generated/prisma/client.js'
+import { PrismaService } from '../prisma/prisma.service'
 import { CreateVillainDto } from './dto/create-villain.dto'
 import { UpdateVillainDto } from './dto/update-villain.dto'
 import { Villain, VillainCategory } from './entities/villain.entity'
 
 @Injectable()
 export class VillainsService {
-  private nextId = 9
-  private readonly villains: Villain[] = [
-    { id: 1, name: 'The Firebug', category: VillainCategory.Villain, hp: 8, cards: 'Frozen Mirror, Ice Shards', strategy: 'Gunakan Frozen Mirror lalu Ice Shards. Ulangi bergantian sampai Firebug kalah.', isDefeated: false, createdAt: '2026-01-01T00:00:00.000Z' },
-    { id: 2, name: 'Jimmy Snow', category: VillainCategory.Villain, hp: 8, cards: 'Thunderstorm, Shocking Fist', strategy: 'Gunakan Thunderstorm lalu Shocking Fist. Ulangi bergantian sampai Jimmy Snow kalah.', isDefeated: false, createdAt: '2026-01-01T00:00:00.000Z' },
-    { id: 3, name: 'Big Bertha', category: VillainCategory.Villain, hp: 8, cards: 'Overheat, Incinerate', strategy: 'Gunakan Overheat lalu Incinerate. Ulangi bergantian sampai Big Bertha kalah.', isDefeated: false, createdAt: '2026-01-01T00:00:00.000Z' },
-    { id: 4, name: 'Shockinator', category: VillainCategory.Villain, hp: 8, cards: 'Enrage, Crush', strategy: 'Gunakan Enrage lalu Crush. Ulangi bergantian sampai Shockinator kalah.', isDefeated: false, createdAt: '2026-01-01T00:00:00.000Z' },
-    { id: 5, name: 'Generic Thug #17', category: VillainCategory.Mastermind, hp: 10, cards: 'Incinerate, Flame On!', strategy: 'Pakai Incinerate, lalu Flame On!; ulangi urutan ini.', isDefeated: false, createdAt: '2026-01-01T00:00:00.000Z' },
-    { id: 6, name: 'Professor Pummel', category: VillainCategory.Mastermind, hp: 10, cards: 'Incinerate, Flame On!', strategy: 'Pakai Incinerate, lalu Flame On!; ulangi urutan ini.', isDefeated: false, createdAt: '2026-01-01T00:00:00.000Z' },
-    { id: 7, name: 'Dragon Hand', category: VillainCategory.Mastermind, hp: 10, cards: 'Crush, Regeneration, 3 kartu Ice berbeda', strategy: 'Pakai Crush lalu Regeneration. Deck dengan 3 kartu Ice berbeda mendorong Dragon Hand lebih sering memakai kartu Lightning.', isDefeated: false, createdAt: '2026-01-01T00:00:00.000Z' },
-    { id: 8, name: 'Kat 5', category: VillainCategory.Mastermind, hp: 10, cards: 'Overcharge, Shocking Fist, Thunderstorm', strategy: 'Gunakan Overcharge, lalu pakai Shocking Fist dan Thunderstorm bergantian.', isDefeated: false, createdAt: '2026-01-01T00:00:00.000Z' },
-  ]
+  constructor(private readonly prisma: PrismaService) {}
 
-  create(dto: CreateVillainDto): Villain {
+  async create(dto: CreateVillainDto): Promise<Villain> {
     const name = dto.name.trim()
-    if (this.villains.some((villain) => villain.name.toLowerCase() === name.toLowerCase())) {
-      throw new ConflictException(`Villain bernama "${name}" sudah ada.`)
-    }
+    if (!name) throw new BadRequestException('Nama villain tidak boleh kosong.')
 
-    const villain: Villain = {
-      id: this.nextId++,
-      ...dto,
-      name,
-      isDefeated: false,
-      createdAt: new Date().toISOString(),
+    const existing = await this.prisma.villain.findFirst({
+      where: { name: { equals: name, mode: 'insensitive' } },
+    })
+    if (existing) throw this.duplicateName(name)
+
+    try {
+      const villain = await this.prisma.villain.create({ data: { ...dto, name } })
+      return this.toEntity(villain)
+    } catch (error) {
+      if (this.isUniqueConstraintError(error)) throw this.duplicateName(name)
+      throw error
     }
-    this.villains.push(villain)
-    return villain
   }
 
-  findAll(): Villain[] {
-    return [...this.villains]
+  async findAll(): Promise<Villain[]> {
+    const villains = await this.prisma.villain.findMany({ orderBy: { id: 'asc' } })
+    return villains.map((villain) => this.toEntity(villain))
   }
 
-  findOne(id: number): Villain {
-    const villain = this.villains.find((item) => item.id === id)
+  async findOne(id: number): Promise<Villain> {
+    const villain = await this.prisma.villain.findUnique({ where: { id } })
     if (!villain) throw new NotFoundException(`Villain dengan ID ${id} tidak ditemukan.`)
-    return villain
+    return this.toEntity(villain)
   }
 
-  update(id: number, dto: UpdateVillainDto): Villain {
-    const villain = this.findOne(id)
+  async update(id: number, dto: UpdateVillainDto): Promise<Villain> {
     const name = dto.name?.trim()
-    if (name && this.villains.some((item) => item.id !== id && item.name.toLowerCase() === name.toLowerCase())) {
-      throw new ConflictException(`Villain bernama "${name}" sudah ada.`)
+    if (dto.name !== undefined && !name) {
+      throw new BadRequestException('Nama villain tidak boleh kosong.')
     }
-    Object.assign(villain, dto, name ? { name } : {})
-    return villain
+
+    if (name) {
+      const existing = await this.prisma.villain.findFirst({
+        where: {
+          id: { not: id },
+          name: { equals: name, mode: 'insensitive' },
+        },
+      })
+      if (existing) throw this.duplicateName(name)
+    }
+
+    try {
+      const villain = await this.prisma.villain.update({
+        where: { id },
+        data: { ...dto, ...(dto.name !== undefined ? { name } : {}) },
+      })
+      return this.toEntity(villain)
+    } catch (error) {
+      if (this.isUniqueConstraintError(error)) throw this.duplicateName(name ?? dto.name ?? '')
+      if (this.isMissingRecordError(error)) {
+        throw new NotFoundException(`Villain dengan ID ${id} tidak ditemukan.`)
+      }
+      throw error
+    }
   }
 
-  remove(id: number): Villain {
-    const index = this.villains.findIndex((item) => item.id === id)
-    if (index === -1) throw new NotFoundException(`Villain dengan ID ${id} tidak ditemukan.`)
-    return this.villains.splice(index, 1)[0]
+  async remove(id: number): Promise<Villain> {
+    try {
+      const villain = await this.prisma.villain.delete({ where: { id } })
+      return this.toEntity(villain)
+    } catch (error) {
+      if (this.isMissingRecordError(error)) {
+        throw new NotFoundException(`Villain dengan ID ${id} tidak ditemukan.`)
+      }
+      throw error
+    }
+  }
+
+  private toEntity(villain: PrismaVillain): Villain {
+    return {
+      ...villain,
+      category: villain.category as VillainCategory,
+      createdAt: villain.createdAt.toISOString(),
+    }
+  }
+
+  private duplicateName(name: string): ConflictException {
+    return new ConflictException(`Villain bernama "${name}" sudah ada.`)
+  }
+
+  private isUniqueConstraintError(error: unknown): boolean {
+    return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
+  }
+
+  private isMissingRecordError(error: unknown): boolean {
+    return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025'
   }
 }

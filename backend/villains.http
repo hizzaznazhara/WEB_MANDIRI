@@ -1,5 +1,5 @@
 @baseUrl = http://localhost:3000/api/v1/villains
-@villainId = 11
+@villainId = 12
 
 ### GET: seluruh villain
 GET {{baseUrl}}

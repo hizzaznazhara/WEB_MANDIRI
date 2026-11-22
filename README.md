@@ -1,25 +1,44 @@
 # GrowSimulator — Direktori Villain
 
-Aplikasi latihan Growtopia dengan frontend React dan backend NestJS. Pengguna dapat melihat, menambah, mengubah, dan menghapus catatan karakter Villain. Backend memakai struktur MVC dan menyimpan data sementara di array dalam memori.
+Aplikasi latihan Growtopia dengan frontend React dan backend NestJS. Pengguna dapat melihat, menambah, mengubah, dan menghapus catatan karakter Villain. REST API menggunakan Prisma ORM dan PostgreSQL lokal agar perubahan data tetap tersimpan setelah server dimulai ulang.
 
-## Menjalankan aplikasi
+## Menyiapkan PostgreSQL dan backend
 
-Pasang dependency frontend dari folder utama, lalu jalankan dua server di terminal terpisah:
+Pastikan PostgreSQL berjalan, lalu buat database `growsimulator` (misalnya lewat pgAdmin atau `psql`). Contoh perintah:
+
+```bash
+createdb -h localhost -p 5432 -U postgres growsimulator
+```
+
+Di terminal backend, buat file `.env` dari contoh dan isi password PostgreSQL lokal:
+
+```powershell
+cd backend
+Copy-Item .env.example .env
+```
+
+Kemudian jalankan migrasi, isi data karakter awal, dan mulai API:
+
+```bash
+npm install
+npx prisma migrate dev --name init
+npx prisma generate
+npm run db:seed
+npm run start:dev
+```
+
+Variabel koneksi berada di `backend/.env` dengan format `postgresql://USER:PASSWORD@localhost:5432/growsimulator?schema=public`. Jangan commit file `.env`. Prisma 7 memerlukan perintah `generate` secara terpisah setelah migrasi. Untuk migrasi berikutnya gunakan nama perubahan yang sesuai, misalnya `npx prisma migrate dev --name add_field`, lalu `npx prisma generate`.
+
+## Menjalankan frontend
+
+Di terminal terpisah dari folder utama:
 
 ```bash
 npm install
 npm run dev
 ```
 
-```bash
-cd backend
-npm install
-npm run start:dev
-```
-
 Buka alamat Vite yang ditampilkan, biasanya `http://localhost:5173`. Proxy Vite meneruskan `/api` ke NestJS di `http://localhost:3000`.
-
-> Data backend disimpan di memori dan kembali ke data awal saat server dimulai ulang. Database permanen belum dipasang.
 
 ## API Villains
 
@@ -33,24 +52,27 @@ Base URL lokal: `http://localhost:3000/api/v1/villains`
 | PATCH | `/api/v1/villains/:id` | Ubah villain |
 | DELETE | `/api/v1/villains/:id` | Hapus villain |
 
-Request REST Client tersedia di [`backend/villains.http`](backend/villains.http). Validasi request diaktifkan global: nama, kategori, HP, kartu, dan strategi divalidasi lewat DTO. Nama duplikat menghasilkan `409 Conflict`, sedangkan ID yang tidak ditemukan menghasilkan `404 Not Found`.
+Request REST Client tersedia di [`backend/villains.http`](backend/villains.http). Validasi request tetap dilakukan oleh DTO. Nama duplikat (termasuk beda kapitalisasi) menghasilkan `409 Conflict`, sedangkan ID yang tidak ditemukan menghasilkan `404 Not Found`.
 
-## Struktur MVC NestJS
+## Struktur backend
 
 | Path | Peran |
 | --- | --- |
-| `backend/src/villains/entities/villain.entity.ts` | Struktur data karakter |
+| `backend/prisma/schema.prisma` | Model `Villain` dan enum kategori |
+| `backend/prisma/migrations/` | Riwayat perubahan struktur PostgreSQL |
+| `backend/src/prisma/prisma.service.ts` | Prisma Client sebagai provider NestJS |
 | `backend/src/villains/dto/` | Validasi payload create dan update |
-| `backend/src/villains/villains.service.ts` | CRUD dan penyimpanan array dalam memori |
-| `backend/src/villains/villains.controller.ts` | Endpoint HTTP, memakai service lewat dependency injection |
-| `backend/src/villains/villains.module.ts` | Registrasi controller dan service |
+| `backend/src/villains/villains.service.ts` | CRUD database melalui Prisma |
+| `backend/src/villains/villains.controller.ts` | Endpoint HTTP (tetap memakai service lewat dependency injection) |
 | `src/App.jsx` | Memuat dan mengubah data lewat API |
 | `src/components/VillainForm.jsx` | Form untuk tambah dan edit |
 | `src/components/VillainCard.jsx` | Kartu data dengan aksi edit dan hapus |
 
-## Screenshot REST Client
+`npm run db:seed` menambahkan delapan karakter awal satu kali; seed aman dijalankan ulang dan tidak menimpa data yang sudah ada. Data baru yang dibuat lewat API tersimpan permanen di PostgreSQL.
 
-Bukti request dan response tersimpan di `docs/screenshots/Tugas09/`:
+## Screenshot
+
+Bukti request REST Client untuk tugas sebelumnya tersimpan di `docs/screenshots/Tugas09/`:
 
 - [GET daftar Villain](docs/screenshots/Tugas09/GET_daftar_villain.png)
 - [POST Villain](docs/screenshots/Tugas09/POST_daftar_villain.png)
@@ -59,6 +81,8 @@ Bukti request dan response tersimpan di `docs/screenshots/Tugas09/`:
 - [DELETE Villain](docs/screenshots/Tugas09/DELETE_villain.png)
 - [Error 404](docs/screenshots/Tugas09/Error_404.png)
 - [Error nama duplikat 409](docs/screenshots/Tugas09/Error_data_sama.png)
+
+Checklist tangkapan layar yang diminta untuk Tugas 10 ada di [`docs/screenshots/Tugas10/README.md`](docs/screenshots/Tugas10/README.md).
 
 ## Halaman web
 
