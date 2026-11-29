@@ -1,0 +1,46 @@
+@baseUrl = http://localhost:3000/api/v1
+@accessToken = paste-access-token-here
+@villainId = 1
+
+### Registrasi user baru
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "password": "BelajarAman123"
+}
+
+### Login dan salin accessToken dari response
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "password": "BelajarAman123"
+}
+
+### Private: tambah Villain dengan JWT
+POST {{baseUrl}}/villains
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Contoh Auth",
+  "category": "Villain",
+  "hp": 8,
+  "cards": "Ice Shards, Frozen Mirror",
+  "strategy": "Pakai Frozen Mirror sebelum menyerang dengan Ice Shards."
+}
+
+### Private: request tanpa token harus 401
+POST {{baseUrl}}/villains
+Content-Type: application/json
+
+{
+  "name": "Percobaan Tanpa Token",
+  "category": "Villain",
+  "hp": 8,
+  "cards": "Ice Shards",
+  "strategy": "Request ini harus ditolak karena token tidak ada."
+}

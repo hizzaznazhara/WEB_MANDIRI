@@ -1,12 +1,12 @@
-export default function VillainCard({ villain, onDelete, onEdit }) {
+export default function VillainCard({ villain, onDelete, onEdit, canManage }) {
   return (
     <article className="villain-card">
       <div className="villain-card-topline">
         <span className={`type-pill ${villain.category.toLowerCase()}`}>{villain.category}</span>
-        <button className="edit-button" type="button" onClick={() => onEdit(villain)}>
+        {canManage && <button className="edit-button" type="button" onClick={() => onEdit(villain)}>
           Edit
-        </button>
-        <button
+        </button>}
+        {canManage && <button
           className="delete-button"
           type="button"
           onClick={() => onDelete(villain.id)}
@@ -14,7 +14,7 @@ export default function VillainCard({ villain, onDelete, onEdit }) {
           title={`Hapus ${villain.name}`}
         >
           Hapus
-        </button>
+        </button>}
       </div>
       <div className="villain-name-row">
         <h3>{villain.name}</h3>

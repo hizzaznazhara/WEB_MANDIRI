@@ -54,6 +54,17 @@ Base URL lokal: `http://localhost:3000/api/v1/villains`
 
 Request REST Client tersedia di [`backend/villains.http`](backend/villains.http). Validasi request tetap dilakukan oleh DTO. Nama duplikat (termasuk beda kapitalisasi) menghasilkan `409 Conflict`, sedangkan ID yang tidak ditemukan menghasilkan `404 Not Found`.
 
+## JWT Auth (Tugas 11)
+
+- Daftar akun: `POST /api/v1/auth/register` dengan `{ "email": "admin@example.com", "password": "minimal8" }`.
+- Login: `POST /api/v1/auth/login` dengan email dan password; response berisi `accessToken` berlaku 1 jam.
+- `POST`, `PATCH`, dan `DELETE /api/v1/villains` perlu header `Authorization: Bearer <accessToken>`. GET daftar/detail tetap publik.
+- Password akun di-hash dengan bcryptjs (cost 12) dan disimpan pada kolom `passwordHash` tabel `users`.
+- Helmet memasang security header; rate limit login adalah 5 request per menit per alamat IP. API lain dibatasi 100 request per menit.
+- Prisma memakai query terparameterisasi untuk operasi database, sehingga input tidak digabungkan sebagai SQL mentah.
+
+Isi `JWT_SECRET` di `backend/.env` dengan secret acak yang panjang. Untuk menerapkan tabel users pada database lokal, jalankan `npx prisma migrate dev` dari folder `backend`, lalu mulai API dan frontend seperti langkah di atas. Panduan screenshot dan naskah penjelasan singkat ada di [`docs/screenshots/Tugas11/README.md`](docs/screenshots/Tugas11/README.md). Contoh request tersedia di [`backend/auth.http`](backend/auth.http) dan [`backend/villains.http`](backend/villains.http).
+
 ## Struktur backend
 
 | Path | Peran |

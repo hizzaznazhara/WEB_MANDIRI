@@ -7,11 +7,12 @@ import VillainList from './components/VillainList.jsx'
 
 const VILLAINS_API = '/api/v1/villains'
 
-async function requestVillains(url = VILLAINS_API, options = {}) {
+async function requestVillains(url = VILLAINS_API, options = {}, token = '') {
   const response = await fetch(url, {
     ...options,
     headers: {
       ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },
   })
@@ -31,6 +32,11 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [editingVillain, setEditingVillain] = useState(null)
+  const [accessToken, setAccessToken] = useState('')
+  const [authMode, setAuthMode] = useState('login')
+  const [authEmail, setAuthEmail] = useState('')
+  const [authPassword, setAuthPassword] = useState('')
+  const [authMessage, setAuthMessage] = useState('')
 
   async function refreshVillains() {
     const payload = await requestVillains()
@@ -60,7 +66,7 @@ export default function App() {
       await requestVillains(VILLAINS_API, {
         method: 'POST',
         body: JSON.stringify(villainDetails),
-      })
+      }, accessToken)
       await refreshVillains()
       return true
     } catch (requestError) {
@@ -72,7 +78,7 @@ export default function App() {
   async function deleteVillain(id) {
     setError('')
     try {
-      await requestVillains(`${VILLAINS_API}/${encodeURIComponent(id)}`, { method: 'DELETE' })
+      await requestVillains(`${VILLAINS_API}/${encodeURIComponent(id)}`, { method: 'DELETE' }, accessToken)
       await refreshVillains()
     } catch (requestError) {
       setError(requestError.message)
@@ -85,7 +91,7 @@ export default function App() {
       await requestVillains(`${VILLAINS_API}/${encodeURIComponent(id)}`, {
         method: 'PATCH',
         body: JSON.stringify(villainDetails),
-      })
+      }, accessToken)
       await refreshVillains()
       return true
     } catch (requestError) {
@@ -94,12 +100,63 @@ export default function App() {
     }
   }
 
+  async function handleAuth(event) {
+    event.preventDefault()
+    setError('')
+    setAuthMessage('')
+    try {
+      const path = authMode === 'login' ? 'login' : 'register'
+      const response = await requestVillains(`/api/v1/auth/${path}`, {
+        method: 'POST',
+        body: JSON.stringify({ email: authEmail, password: authPassword }),
+      })
+      if (authMode === 'login') {
+        setAccessToken(response.accessToken)
+        setAuthMessage(`Login sebagai ${response.user.email} berhasil.`)
+      } else {
+        setAuthMode('login')
+        setAuthPassword('')
+        setAuthMessage('Registrasi berhasil. Silakan login.')
+      }
+    } catch (requestError) {
+      setError(requestError.message)
+    }
+  }
+
+  function logout() {
+    setAccessToken('')
+    setEditingVillain(null)
+    setAuthMessage('Kamu sudah logout.')
+  }
+
   return (
     <div className="app-shell">
       <Header />
       <main className="main-content">
         <PageIntro />
         {error && <p className="api-error" role="alert">{error}</p>}
+        <section className="panel auth-panel" aria-labelledby="auth-heading">
+          <div className="section-heading">
+            <div>
+              <p className="section-kicker">AKSES ADMIN</p>
+              <h2 id="auth-heading">{accessToken ? 'Admin terhubung' : authMode === 'login' ? 'Login untuk mengelola data' : 'Buat akun admin'}</h2>
+            </div>
+            {accessToken && <button className="cancel-edit-button auth-toggle" type="button" onClick={logout}>Logout</button>}
+          </div>
+          {accessToken ? <p className="form-note auth-message">{authMessage || 'Token JWT aktif. Aksi tambah, edit, dan hapus akan memakai Bearer token.'}</p> : (
+            <form className="auth-form" onSubmit={handleAuth}>
+              <label className="field-label" htmlFor="auth-email">Email</label>
+              <input id="auth-email" type="email" autoComplete="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} required maxLength={254} />
+              <label className="field-label" htmlFor="auth-password">Password (minimal 8 karakter)</label>
+              <input id="auth-password" type="password" autoComplete={authMode === 'login' ? 'current-password' : 'new-password'} value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} required minLength={8} maxLength={72} />
+              <button className="add-button" type="submit">{authMode === 'login' ? 'Login' : 'Daftar akun'}</button>
+              <button className="auth-mode-button" type="button" onClick={() => { setAuthMode(authMode === 'login' ? 'register' : 'login'); setAuthMessage('') }}>
+                {authMode === 'login' ? 'Belum punya akun? Daftar' : 'Sudah punya akun? Login'}
+              </button>
+              {authMessage && <p className="form-note auth-message" role="status">{authMessage}</p>}
+            </form>
+          )}
+        </section>
         <SummaryCard villains={villains} />
 
         <div className="workspace-grid">
@@ -111,12 +168,12 @@ export default function App() {
               </div>
               <span className="heading-icon" aria-hidden="true">+</span>
             </div>
-            <VillainForm
+            {accessToken ? <VillainForm
               onAdd={addVillain}
               onUpdate={updateVillain}
               editingVillain={editingVillain}
               onCancelEdit={() => setEditingVillain(null)}
-            />
+            /> : <p className="form-note">Login admin terlebih dahulu untuk menambah, mengubah, atau menghapus data.</p>}
           </section>
 
           <section className="list-section" aria-labelledby="list-heading">
@@ -127,7 +184,7 @@ export default function App() {
               </div>
               <span className="list-count">{villains.length} DATA</span>
             </div>
-            <VillainList villains={villains} onDelete={deleteVillain} onEdit={setEditingVillain} loading={loading} />
+            <VillainList villains={villains} onDelete={deleteVillain} onEdit={setEditingVillain} loading={loading} canManage={Boolean(accessToken)} />
           </section>
         </div>
       </main>
