@@ -60,6 +60,7 @@ h1 { margin: 0; color: #173f35; font-size: clamp(36px, 5vw, 54px); line-height: 
 .auth-panel .section-heading { margin-bottom: 14px; }
 .auth-form { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr) auto; align-items: end; gap: 8px 14px; }
 .auth-form .field-label { margin: 0; }
+.auth-field { display: flex; flex-direction: column; gap: 8px; }
 .auth-form input { min-height: 42px; padding: 10px 12px; border: 1px solid #dbe5de; border-radius: 9px; outline: none; background: #fbfcfb; color: #24332e; font-size: 13px; }
 .auth-form input:focus { border-color: #52a27b; box-shadow: 0 0 0 3px rgb(82 162 123 / 15%); }
 .auth-form .add-button { min-width: 130px; margin: 0; }

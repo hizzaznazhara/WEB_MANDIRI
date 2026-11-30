@@ -145,10 +145,14 @@ export default function App() {
           </div>
           {accessToken ? <p className="form-note auth-message">{authMessage || 'Token JWT aktif. Aksi tambah, edit, dan hapus akan memakai Bearer token.'}</p> : (
             <form className="auth-form" onSubmit={handleAuth}>
-              <label className="field-label" htmlFor="auth-email">Email</label>
-              <input id="auth-email" type="email" autoComplete="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} required maxLength={254} />
-              <label className="field-label" htmlFor="auth-password">Password (minimal 8 karakter)</label>
-              <input id="auth-password" type="password" autoComplete={authMode === 'login' ? 'current-password' : 'new-password'} value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} required minLength={8} maxLength={72} />
+              <div className="auth-field">
+                <label className="field-label" htmlFor="auth-email">Email</label>
+                <input id="auth-email" type="email" autoComplete="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} required maxLength={254} />
+              </div>
+              <div className="auth-field">
+                <label className="field-label" htmlFor="auth-password">Password (minimal 8 karakter)</label>
+                <input id="auth-password" type="password" autoComplete={authMode === 'login' ? 'current-password' : 'new-password'} value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} required minLength={8} maxLength={72} />
+              </div>
               <button className="add-button" type="submit">{authMode === 'login' ? 'Login' : 'Daftar akun'}</button>
               <button className="auth-mode-button" type="button" onClick={() => { setAuthMode(authMode === 'login' ? 'register' : 'login'); setAuthMessage('') }}>
                 {authMode === 'login' ? 'Belum punya akun? Daftar' : 'Sudah punya akun? Login'}
