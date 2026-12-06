@@ -95,6 +95,10 @@ Bukti request REST Client untuk tugas sebelumnya tersimpan di `docs/screenshots/
 
 Checklist tangkapan layar yang diminta untuk Tugas 10 ada di [`docs/screenshots/Tugas10/README.md`](docs/screenshots/Tugas10/README.md).
 
+## Tugas 12: Testing + Optimisasi Performa
+
+Kontrak fungsi, hasil 7 unit test, audit Lighthouse sebelum/sesudah, dan screenshot desktop/mobile tersedia di [`docs/screenshots/Tugas12/README.md`](docs/screenshots/Tugas12/README.md).
+
 ## Halaman web
 
 - `index.html` adalah beranda GrowSimulator dengan navigasi ke Surgery, Villains Guide, direktori, dan formulir saran.

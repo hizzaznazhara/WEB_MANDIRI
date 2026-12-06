@@ -1,0 +1,19 @@
+﻿
+> growsimulator-villain-directory@0.0.0 test
+> vitest run --reporter=verbose
+
+
+ RUN  v5.1.2 C:/Users/hizzaz/Downloads/WEB_MANDIRI
+
+ ✓ src/utils/villains.test.js > filterVillains > returns every villain when search and category filters are empty 1ms
+ ✓ src/utils/villains.test.js > filterVillains > matches names without case sensitivity and ignores surrounding spaces 0ms
+ ✓ src/utils/villains.test.js > filterVillains > matches card and strategy text while applying a category filter 0ms
+ ✓ src/utils/villains.test.js > filterVillains > returns an empty list when there is no match 0ms
+ ✓ src/utils/villains.test.js > summarizeVillains > returns zero totals for an empty directory 0ms
+ ✓ src/utils/villains.test.js > summarizeVillains > counts total villains and each category 0ms
+ ✓ src/utils/villains.test.js > summarizeVillains > does not change the source list or its records 0ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  19:42:28
+   Duration  174ms (import 39%, transform 27%, worker 19%, tests 14%, environment 1%)\n

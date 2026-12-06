@@ -1,4 +1,6 @@
-export default function VillainCard({ villain, onDelete, onEdit, canManage }) {
+import { memo } from 'react'
+
+function VillainCard({ villain, onDelete, onEdit, canManage }) {
   return (
     <article className="villain-card">
       <div className="villain-card-topline">
@@ -31,3 +33,5 @@ export default function VillainCard({ villain, onDelete, onEdit, canManage }) {
     </article>
   )
 }
+
+export default memo(VillainCard)

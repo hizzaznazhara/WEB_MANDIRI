@@ -1,8 +1,8 @@
-export default function SummaryCard({ villains }) {
-  const categoryCounts = villains.reduce((counts, villain) => {
-    counts[villain.category] = (counts[villain.category] ?? 0) + 1
-    return counts
-  }, {})
+import { memo, useMemo } from 'react'
+import { summarizeVillains } from '../utils/villains.js'
+
+const SummaryCard = memo(function SummaryCard({ villains }) {
+  const summary = useMemo(() => summarizeVillains(villains), [villains])
 
   return (
     <section className="summary-card" aria-label="Ringkasan data Villain">
@@ -10,11 +10,11 @@ export default function SummaryCard({ villains }) {
         <span className="summary-icon" aria-hidden="true">✦</span>
         <div>
           <p className="summary-label">TOTAL KARAKTER</p>
-          <p className="summary-total">{villains.length}<span> karakter tersimpan</span></p>
+          <p className="summary-total">{summary.total}<span> karakter tersimpan</span></p>
         </div>
       </div>
       <div className="summary-breakdown">
-        {Object.entries(categoryCounts).map(([category, count]) => (
+        {Object.entries(summary.categories).map(([category, count]) => (
           <span key={category}>
             <i className={`category-dot ${category.toLowerCase()}-dot`} /> {count} {category}
           </span>
@@ -22,4 +22,6 @@ export default function SummaryCard({ villains }) {
       </div>
     </section>
   )
-}
+})
+
+export default SummaryCard

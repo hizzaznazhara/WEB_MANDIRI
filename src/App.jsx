@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import Header from './components/Header.jsx'
 import PageIntro from './components/PageIntro.jsx'
 import SummaryCard from './components/SummaryCard.jsx'
 import VillainForm from './components/VillainForm.jsx'
 import VillainList from './components/VillainList.jsx'
+import { filterVillains } from './utils/villains.js'
 
 const VILLAINS_API = '/api/v1/villains'
+const DEBOUNCE_MS = 250
 
 async function requestVillains(url = VILLAINS_API, options = {}, token = '') {
   const response = await fetch(url, {
@@ -37,11 +39,30 @@ export default function App() {
   const [authEmail, setAuthEmail] = useState('')
   const [authPassword, setAuthPassword] = useState('')
   const [authMessage, setAuthMessage] = useState('')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState('all')
 
-  async function refreshVillains() {
+  const refreshVillains = useCallback(async () => {
     const payload = await requestVillains()
     setVillains(payload)
-  }
+  }, [])
+
+  const filteredVillains = useMemo(
+    () => filterVillains(villains, debouncedSearchQuery, categoryFilter),
+    [villains, debouncedSearchQuery, categoryFilter],
+  )
+
+  const clearFilters = useCallback(() => {
+    setSearchQuery('')
+    setDebouncedSearchQuery('')
+    setCategoryFilter('all')
+  }, [])
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearchQuery(searchQuery), DEBOUNCE_MS)
+    return () => window.clearTimeout(timer)
+  }, [searchQuery])
 
   useEffect(() => {
     let isCurrent = true
@@ -60,7 +81,7 @@ export default function App() {
     return () => { isCurrent = false }
   }, [])
 
-  async function addVillain(villainDetails) {
+  const addVillain = useCallback(async (villainDetails) => {
     setError('')
     try {
       await requestVillains(VILLAINS_API, {
@@ -73,9 +94,9 @@ export default function App() {
       setError(requestError.message)
       return false
     }
-  }
+  }, [accessToken, refreshVillains])
 
-  async function deleteVillain(id) {
+  const deleteVillain = useCallback(async (id) => {
     setError('')
     try {
       await requestVillains(`${VILLAINS_API}/${encodeURIComponent(id)}`, { method: 'DELETE' }, accessToken)
@@ -83,9 +104,9 @@ export default function App() {
     } catch (requestError) {
       setError(requestError.message)
     }
-  }
+  }, [accessToken, refreshVillains])
 
-  async function updateVillain(id, villainDetails) {
+  const updateVillain = useCallback(async (id, villainDetails) => {
     setError('')
     try {
       await requestVillains(`${VILLAINS_API}/${encodeURIComponent(id)}`, {
@@ -98,7 +119,7 @@ export default function App() {
       setError(requestError.message)
       return false
     }
-  }
+  }, [accessToken, refreshVillains])
 
   async function handleAuth(event) {
     event.preventDefault()
@@ -186,9 +207,38 @@ export default function App() {
                 <p className="section-kicker">DATABASE KARAKTER</p>
                 <h2 id="list-heading">Daftar Villain</h2>
               </div>
-              <span className="list-count">{villains.length} DATA</span>
+              <span className="list-count" aria-live="polite">{filteredVillains.length} HASIL</span>
             </div>
-            <VillainList villains={villains} onDelete={deleteVillain} onEdit={setEditingVillain} loading={loading} canManage={Boolean(accessToken)} />
+            <div className="list-tools">
+              <label className="search-field">
+                <span className="visually-hidden">Cari nama, kartu, atau strategi</span>
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  placeholder="Cari nama, kartu, atau strategi"
+                />
+              </label>
+              <label className="category-field">
+                <span className="visually-hidden">Filter berdasarkan kategori</span>
+                <select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}>
+                  <option value="all">Semua kategori</option>
+                  <option value="Villain">Villain</option>
+                  <option value="Mastermind">Mastermind</option>
+                  <option value="Supervillain">Supervillain</option>
+                </select>
+              </label>
+            </div>
+            <VillainList
+              villains={filteredVillains}
+              onDelete={deleteVillain}
+              onEdit={setEditingVillain}
+              loading={loading}
+              canManage={Boolean(accessToken)}
+              searchQuery={debouncedSearchQuery}
+              categoryFilter={categoryFilter}
+              onClearFilters={clearFilters}
+            />
           </section>
         </div>
       </main>
