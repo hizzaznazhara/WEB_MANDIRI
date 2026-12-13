@@ -121,6 +121,13 @@ export default function App() {
     }
   }, [accessToken, refreshVillains])
 
+  const generateVillainDraft = useCallback(async (description) => {
+    return requestVillains('/api/v1/ai/villain-draft', {
+      method: 'POST',
+      body: JSON.stringify({ description }),
+    }, accessToken)
+  }, [accessToken])
+
   async function handleAuth(event) {
     event.preventDefault()
     setError('')
@@ -196,6 +203,7 @@ export default function App() {
             {accessToken ? <VillainForm
               onAdd={addVillain}
               onUpdate={updateVillain}
+              onGenerateDraft={generateVillainDraft}
               editingVillain={editingVillain}
               onCancelEdit={() => setEditingVillain(null)}
             /> : <p className="form-note">Login admin terlebih dahulu untuk menambah, mengubah, atau menghapus data.</p>}

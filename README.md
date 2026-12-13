@@ -104,3 +104,11 @@ Kontrak fungsi, hasil 7 unit test, audit Lighthouse sebelum/sesudah, dan screens
 - `index.html` adalah beranda GrowSimulator dengan navigasi ke Surgery, Villains Guide, direktori, dan formulir saran.
 - `villains.html` membuka direktori React yang terhubung ke backend NestJS.
 - `surgery.html`, `crime.html`, dan `form.html` adalah halaman Surgery, panduan Villains, dan saran yang sudah menjadi bagian dari web ini.
+
+## Tugas 13: Integrasi AI
+
+Rancangan arsitektur dan batas kepercayaan ada di [`docs/Tugas13/arsitektur-ai.md`](docs/Tugas13/arsitektur-ai.md). Fitur AI membuat draf data Villain dari deskripsi bebas. Endpoint `POST /api/v1/ai/villain-draft` memerlukan JWT dan hanya mengembalikan draf; data baru masuk database setelah admin meninjau form dan menekan tombol simpan.
+
+Provider yang dipakai adalah Gemini Developer API. Isi `GEMINI_API_KEY` di `backend/.env` dan, bila perlu, atur `GEMINI_MODEL` (default `gemini-3.5-flash-lite`). Model ini tercantum pada free tier resmi saat rancangan dibuat; ketersediaan kuota dapat bergantung pada akun dan berubah sewaktu-waktu. Jangan menaruh API key pada frontend. Endpoint membatasi input dengan DTO, menerapkan rate limit, meminta JSON terstruktur, dan tetap menormalisasi respons model ke field Villain yang diizinkan.
+
+Laporan PDF siap dikumpulkan di [`docs/screenshots/Tugas13/laporan-tugas13.pdf`](docs/screenshots/Tugas13/laporan-tugas13.pdf); sumber Markdown, HTML, dan seluruh tangkapan layar juga ada di folder tersebut.

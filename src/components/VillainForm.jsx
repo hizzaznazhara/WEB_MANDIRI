@@ -8,9 +8,12 @@ const emptyForm = {
   strategy: '',
 }
 
-export default function VillainForm({ onAdd, onUpdate, editingVillain, onCancelEdit }) {
+export default function VillainForm({ onAdd, onUpdate, onGenerateDraft, editingVillain, onCancelEdit }) {
   const [form, setForm] = useState(emptyForm)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [description, setDescription] = useState('')
+  const [isGenerating, setIsGenerating] = useState(false)
+  const [aiMessage, setAiMessage] = useState('')
 
   useEffect(() => {
     if (!editingVillain) {
@@ -32,6 +35,26 @@ export default function VillainForm({ onAdd, onUpdate, editingVillain, onCancelE
     setForm((currentForm) => ({ ...currentForm, [name]: value }))
   }
 
+  async function handleGenerateDraft() {
+    setIsGenerating(true)
+    setAiMessage('')
+    try {
+      const draft = await onGenerateDraft(description)
+      setForm({
+        name: draft.name,
+        category: draft.category,
+        hp: String(draft.hp),
+        cards: draft.cards,
+        strategy: draft.strategy,
+      })
+      setAiMessage('Draf siap ditinjau. Periksa atau edit semua field, lalu tekan tombol Simpan jika sudah sesuai.')
+    } catch (requestError) {
+      setAiMessage(requestError.message || 'Draf AI gagal dibuat. Coba lagi sebentar.')
+    } finally {
+      setIsGenerating(false)
+    }
+  }
+
   async function handleSubmit(event) {
     event.preventDefault()
     setIsSubmitting(true)
@@ -48,6 +71,22 @@ export default function VillainForm({ onAdd, onUpdate, editingVillain, onCancelE
 
   return (
     <form className="villain-form" onSubmit={handleSubmit}>
+      {!editingVillain && <>
+        <label className="field-label" htmlFor="villain-ai-description">Deskripsikan villain untuk dibuatkan draf AI</label>
+        <textarea
+          id="villain-ai-description"
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+          rows="3"
+          placeholder="Contoh: villain api dengan 8 HP, memakai kartu api dan menyerang cepat..."
+          maxLength={600}
+        />
+        <button className="ai-draft-button" type="button" onClick={handleGenerateDraft} disabled={isGenerating || description.trim().length < 10}>
+          {isGenerating ? 'Membuat draf...' : 'Buat draf dengan AI'}
+        </button>
+        {aiMessage && <p className="form-note ai-draft-message" role="status">{aiMessage}</p>}
+      </>}
+
       <label className="field-label" htmlFor="villain-name">Nama karakter</label>
       <input
         id="villain-name"

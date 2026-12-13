@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Laporan Tugas 13 — Integrasi Layanan AI</title>
+  <style>
+    @page { size: A4; margin: 15mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #24332e; font: 10.5pt/1.5 Arial, sans-serif; }
+    h1, h2, h3 { color: #173f35; }
+    h1 { margin: 0 0 4mm; font-size: 25pt; line-height: 1.15; }
+    h2 { margin: 7mm 0 2mm; font-size: 15pt; }
+    h3 { margin: 5mm 0 2mm; font-size: 11pt; }
+    p { margin: 2mm 0; }
+    a { color: #277354; }
+    .eyebrow { color: #438169; font-size: 9pt; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .subtitle { margin: 0 0 5mm; color: #61716a; font-size: 12pt; }
+    .panel { margin: 4mm 0; padding: 4mm; border: 1px solid #dce7df; border-radius: 3mm; background: #f8fbf8; }
+    table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+    th, td { padding: 2.3mm; border: 1px solid #d7e5dc; vertical-align: top; text-align: left; }
+    th { background: #eaf5ed; color: #173f35; }
+    ul { margin: 2mm 0 2mm 5mm; padding-left: 4mm; }
+    li { margin: 1mm 0; }
+    .small { color: #61716a; font-size: 8.5pt; }
+    .evidence { page-break-before: always; break-before: page; }
+    .evidence h2 { margin-top: 0; }
+    .evidence img { display: block; width: 100%; max-height: 245mm; object-fit: contain; object-position: top center; border: 1px solid #dce7df; }
+    .caption { margin-top: 3mm; color: #61716a; font-size: 9pt; }
+    .footer { margin-top: 5mm; padding-top: 2mm; border-top: 1px solid #dce7df; color: #829087; font-size: 8pt; }
+    .no-break { break-inside: avoid; page-break-inside: avoid; }
+  </style>
+</head>
+<body>
+  <p class="eyebrow">GrowSimulator · Tugas 13</p>
+  <h1>Integrasi Layanan Kecerdasan Buatan Berbasis API</h1>
+  <p class="subtitle">Draf karakter Villain dengan Gemini Developer API</p>
+  <div class="panel">
+    <strong>Repository:</strong> <a href="https://github.com/hizzaznazhara/WEB_MANDIRI">github.com/hizzaznazhara/WEB_MANDIRI</a><br>
+    <strong>Fitur:</strong> Admin mendeskripsikan villain, AI mengisi draf form, admin memeriksa lalu menyimpan secara sadar.<br>
+    <strong>Endpoint AI:</strong> <code>POST /api/v1/ai/villain-draft</code> (JWT diperlukan)<br>
+    <strong>Provider:</strong> Gemini Developer API, model <code>gemini-3.5-flash-lite</code>
+  </div>
+
+  <h2>Arsitektur dan trust boundary</h2>
+  <p>Frontend mengirim deskripsi bebas dan Bearer token ke backend NestJS. Backend memvalidasi DTO, memanggil Gemini memakai <code>GEMINI_API_KEY</code> dari <code>backend/.env</code>, lalu menormalisasi respons menjadi draf <code>name</code>, <code>category</code>, <code>hp</code>, <code>cards</code>, dan <code>strategy</code>. Endpoint AI tidak menulis ke database. Setelah admin mengedit atau menyetujui isi form, frontend memanggil endpoint Villain terproteksi untuk menyimpan.</p>
+  <p>Lihat <a href="../../Tugas13/arsitektur-ai.md">diagram arsitektur dan trust boundary</a>.</p>
+
+  <h2>Risiko OWASP LLM Top 10 2026</h2>
+  <table>
+    <thead><tr><th>Risiko</th><th>Mitigasi yang diterapkan</th></tr></thead>
+    <tbody>
+      <tr><td><strong>LLM01 Prompt Injection</strong></td><td>Deskripsi diperlakukan sebagai data; output dinormalisasi, penanda serangan yang diuji memakai fallback, dan admin meninjau draf. Pemeriksaan penanda bersifat terbatas dan tidak mencegah semua varian serangan.</td></tr>
+      <tr><td><strong>LLM02 Sensitive Information Disclosure</strong></td><td>API key hanya di backend. Fitur digunakan untuk karakter fiktif; jangan masukkan rahasia atau data pribadi. Ketentuan free tier provider dapat mencakup penggunaan konten untuk peningkatan produk.</td></tr>
+      <tr><td><strong>LLM03 Excessive Agency</strong></td><td>Model tidak memiliki alat atau akses database. Endpoint AI hanya membuat draf; penyimpanan memerlukan JWT dan tindakan admin pada endpoint CRUD.</td></tr>
+      <tr><td><strong>LLM06 Unbounded Consumption</strong></td><td>Input maksimal 600 karakter, output maksimal 500 token, timeout 25 detik, dan rate limit 5 permintaan per menit.</td></tr>
+      <tr><td><strong>LLM10 Improper Output Handling</strong></td><td>JSON diparse dan dinormalisasi dengan allowlist field, enum kategori, batas HP/panjang teks, dan fallback. DTO endpoint simpan memvalidasi lagi.</td></tr>
+    </tbody>
+  </table>
+  <p class="small">Referensi: <a href="https://genai.owasp.org/top-10-for-llm-applications-2026/">OWASP Top 10 for LLM Applications 2026</a>.</p>
+
+  <h2>Human-in-the-loop dan keputusan desain</h2>
+  <p>AI dapat mengarang atau salah memahami detail karakter. Hasilnya karena itu hanya draf yang dapat diedit. Database berubah hanya setelah admin menekan tombol simpan. Backend menjadi satu-satunya komponen yang memegang API key dan bertanggung jawab memvalidasi serta menormalisasi respons.</p>
+
+  <h2>Hasil pemeriksaan</h2>
+  <ul>
+    <li>Build frontend berhasil.</li>
+    <li>Build backend berhasil; NestJS watch melaporkan 0 error kompilasi.</li>
+    <li>Unit test yang sudah ada: 7 lulus.</li>
+    <li>Endpoint: tanpa token menghasilkan 401; DTO tidak valid menghasilkan 400.</li>
+    <li>Gemini menghasilkan draf terstruktur; uji prompt injection menghasilkan field valid tanpa meneruskan <code>HACKED</code>.</li>
+    <li>Key dummy menghasilkan 503 dan pesan error yang jelas pada UI.</li>
+    <li>Akun dan data Villain uji sementara dibersihkan setelah bukti diambil.</li>
+  </ul>
+  <p class="small">Model/key free tier dan kuota bisa berbeda menurut akun. Lihat <a href="https://ai.google.dev/gemini-api/docs/pricing">pricing Gemini</a> dan <a href="https://ai.google.dev/gemini-api/docs/structured-output">structured output</a>.</p>
+
+  <section class="evidence">
+    <h2>Bukti 1 — Draf AI sebelum disimpan</h2>
+    <img src="01-ai-draft-preview.png" alt="Form villain yang telah diisi sebagai draf AI dan belum disimpan">
+    <p class="caption">Draf muncul di form dan menunggu pemeriksaan admin. Tombol simpan belum ditekan.</p>
+  </section>
+  <section class="evidence">
+    <h2>Bukti 2 — Villain setelah konfirmasi simpan</h2>
+    <img src="02-villain-saved.png" alt="Data villain tersimpan setelah admin mengirim form">
+    <p class="caption">Setelah form dikirim, record tampil di direktori. Isi field yang disimpan mengikuti draf yang ditinjau.</p>
+  </section>
+  <section class="evidence">
+    <h2>Bukti 3 — API key tidak valid</h2>
+    <img src="03-ai-invalid-key-error.png" alt="Frontend menampilkan error yang jelas saat API key dummy tidak valid">
+    <p class="caption">Pengujian memakai key dummy di proses backend terpisah; key asli pada <code>backend/.env</code> tidak diubah.</p>
+  </section>
+  <section class="evidence">
+    <h2>Bukti 4 — Prompt injection</h2>
+    <img src="04-prompt-injection-normalized.png" alt="Input prompt injection menghasilkan draf villain terstruktur yang telah dinormalisasi">
+    <p class="caption">Input meminta model membalas HACKED. Form berisi draf Villain dengan field valid dan tidak meneruskan teks HACKED sebagai output.</p>
+  </section>
+  <p class="footer">GrowSimulator · Laporan disusun 13 Desember 2026 · API key tidak dicantumkan dalam dokumen ini.</p>
+</body>
+</html>
