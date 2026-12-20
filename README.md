@@ -31,7 +31,7 @@ Variabel koneksi berada di `backend/.env` dengan format `postgresql://USER:PASSW
 
 ## Menjalankan frontend
 
-Di terminal terpisah dari folder utama:
+Di terminal terpisah, masuk ke folder frontend:
 
 ```bash
 npm install
@@ -75,9 +75,9 @@ Isi `JWT_SECRET` di `backend/.env` dengan secret acak yang panjang. Untuk menera
 | `backend/src/villains/dto/` | Validasi payload create dan update |
 | `backend/src/villains/villains.service.ts` | CRUD database melalui Prisma |
 | `backend/src/villains/villains.controller.ts` | Endpoint HTTP (tetap memakai service lewat dependency injection) |
-| `src/App.jsx` | Memuat dan mengubah data lewat API |
-| `src/components/VillainForm.jsx` | Form untuk tambah dan edit |
-| `src/components/VillainCard.jsx` | Kartu data dengan aksi edit dan hapus |
+| `frontend/src/App.jsx` | Memuat dan mengubah data lewat API |
+| `frontend/src/components/VillainForm.jsx` | Form untuk tambah dan edit |
+| `frontend/src/components/VillainCard.jsx` | Kartu data dengan aksi edit dan hapus |
 
 `npm run db:seed` menambahkan delapan karakter awal satu kali; seed aman dijalankan ulang dan tidak menimpa data yang sudah ada. Data baru yang dibuat lewat API tersimpan permanen di PostgreSQL.
 
