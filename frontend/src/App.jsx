@@ -199,7 +199,6 @@ export default function App() {
                 <p className="section-kicker">TAMBAHKAN CATATAN</p>
                 <h2 id="form-heading">Villain baru</h2>
               </div>
-              <span className="heading-icon" aria-hidden="true">+</span>
             </div>
             {accessToken ? <VillainForm
               onAdd={addVillain}
