@@ -167,12 +167,12 @@ export default function App() {
         <section className="panel auth-panel" aria-labelledby="auth-heading">
           <div className="section-heading">
             <div>
-              <p className="section-kicker">AKSES ADMIN</p>
-              <h2 id="auth-heading">{accessToken ? 'Admin terhubung' : authMode === 'login' ? 'Login untuk mengelola data' : 'Buat akun admin'}</h2>
+              <p className="section-kicker">AKUN PENGGUNA</p>
+              <h2 id="auth-heading">{accessToken ? 'Kamu sudah login' : authMode === 'login' ? 'Login untuk mengelola data' : 'Buat akun'}</h2>
             </div>
             {accessToken && <button className="cancel-edit-button auth-toggle" type="button" onClick={logout}>Logout</button>}
           </div>
-          {accessToken ? <p className="form-note auth-message">{authMessage || 'Token JWT aktif. Aksi tambah, edit, dan hapus akan memakai Bearer token.'}</p> : (
+          {accessToken ? <p className="form-note auth-message">{authMessage || 'Kamu bisa menambah, mengubah, dan menghapus catatan Villain.'}</p> : (
             <form className="auth-form" onSubmit={handleAuth}>
               <div className="auth-field">
                 <label className="field-label" htmlFor="auth-email">Email</label>
@@ -207,7 +207,7 @@ export default function App() {
               onGenerateDraft={generateVillainDraft}
               editingVillain={editingVillain}
               onCancelEdit={() => setEditingVillain(null)}
-            /> : <p className="form-note">Login admin terlebih dahulu untuk menambah, mengubah, atau menghapus data.</p>}
+            /> : <p className="form-note">Daftar atau login untuk menambah, mengubah, atau menghapus catatan Villain.</p>}
           </section>
 
           <section className="list-section" aria-labelledby="list-heading">
