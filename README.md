@@ -40,6 +40,37 @@ npm run dev
 
 Buka alamat Vite yang ditampilkan, biasanya `http://localhost:5173`. Proxy Vite meneruskan `/api` ke NestJS di `http://localhost:3000`.
 
+## Persiapan deployment production
+
+Aplikasi terdiri dari frontend statis Vite, API NestJS, dan PostgreSQL terkelola. Deploy frontend dan backend ke layanan yang mendukung static hosting dan Node.js, lalu siapkan PostgreSQL terkelola. URL publik dan kredensial layanan harus dibuat di dashboard hosting; jangan commit nilai rahasia.
+
+### Environment variable
+
+Backend membutuhkan:
+
+| Variable | Nilai |
+| --- | --- |
+| `DATABASE_URL` | URL koneksi PostgreSQL production dari provider database |
+| `DIRECT_URL` atau `DATABASE_URL_UNPOOLED` | Koneksi PostgreSQL langsung untuk Prisma CLI/migrasi; Neon Vercel menyediakan `DATABASE_URL_UNPOOLED` otomatis |
+| `JWT_SECRET` | Secret acak minimal 32 karakter |
+| `GEMINI_API_KEY` | API key Gemini, hanya di environment backend |
+| `GEMINI_MODEL` | Opsional; default `gemini-3.5-flash-lite` |
+| `FRONTEND_URL` | Origin frontend publik, tanpa path; beberapa origin dipisahkan koma |
+| `PORT` | Port yang diberikan platform hosting |
+| `NODE_ENV` | Atur ke `production` |
+
+Frontend membutuhkan `VITE_API_BASE_URL` saat build, diisi origin backend publik tanpa trailing slash atau `/api/v1`, misalnya `https://api.example.com`. Nilai berawalan `VITE_` masuk ke bundle publik, jadi jangan pernah taruh secret di sana.
+
+### Perintah build dan migrasi
+
+Atur root direktori build frontend ke `frontend`, gunakan `npm ci` dan `npm run build`, lalu publikasikan folder `dist`. Atur root backend ke `backend`, gunakan `npm ci`, `npm run build`, dan jalankan `npm run start:prod`.
+
+Jalankan `npm run db:migrate:deploy` sebagai langkah release backend sebelum aplikasi menerima traffic. Perintah ini menerapkan migration yang sudah tercatat di `backend/prisma/migrations` ke database production melalui `DIRECT_URL` atau `DATABASE_URL_UNPOOLED` jika tersedia, sementara API memakai `DATABASE_URL`. Ini mendukung provider serverless yang memberi URL pooled dan direct secara terpisah. `prisma migrate dev` hanya untuk pengembangan lokal karena dapat membuat migration baru dan meminta reset database; jangan gunakan untuk deployment production. Seed data bersifat opsional dan dijalankan terpisah dengan `npm run db:seed` bila memang dibutuhkan.
+
+Backend hanya mengizinkan origin dalam `FRONTEND_URL` saat production. Untuk lokal, CORS mengizinkan `http://localhost:5173` dan proxy Vite tetap mengarahkan `/api` ke `http://localhost:3000`. Gunakan HTTPS untuk kedua layanan publik dan verifikasi request login, daftar villain, operasi admin, serta draf AI di tab Network setelah konfigurasi provider tersedia.
+
+Deploy ke layanan publik belum dilakukan dari workspace ini; langkah tersebut membutuhkan URL frontend/backend, database terkelola, dan secret dari akun hosting.
+
 ## API Villains
 
 Base URL lokal: `http://localhost:3000/api/v1/villains`

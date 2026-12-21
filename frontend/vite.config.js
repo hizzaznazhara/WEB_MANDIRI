@@ -14,6 +14,9 @@ export default defineConfig({
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
         villains: resolve(import.meta.dirname, 'villains.html'),
+        surgery: resolve(import.meta.dirname, 'surgery.html'),
+        crime: resolve(import.meta.dirname, 'crime.html'),
+        feedback: resolve(import.meta.dirname, 'form.html'),
       },
     },
   },

@@ -6,7 +6,8 @@ import VillainForm from './components/VillainForm.jsx'
 import VillainList from './components/VillainList.jsx'
 import { filterVillains } from './utils/villains.js'
 
-const VILLAINS_API = '/api/v1/villains'
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
+const VILLAINS_API = `${API_BASE_URL}/api/v1/villains`
 const DEBOUNCE_MS = 250
 
 async function requestVillains(url = VILLAINS_API, options = {}, token = '') {
@@ -122,7 +123,7 @@ export default function App() {
   }, [accessToken, refreshVillains])
 
   const generateVillainDraft = useCallback(async (description) => {
-    return requestVillains('/api/v1/ai/villain-draft', {
+    return requestVillains(`${API_BASE_URL}/api/v1/ai/villain-draft`, {
       method: 'POST',
       body: JSON.stringify({ description }),
     }, accessToken)
@@ -134,7 +135,7 @@ export default function App() {
     setAuthMessage('')
     try {
       const path = authMode === 'login' ? 'login' : 'register'
-      const response = await requestVillains(`/api/v1/auth/${path}`, {
+      const response = await requestVillains(`${API_BASE_URL}/api/v1/auth/${path}`, {
         method: 'POST',
         body: JSON.stringify({ email: authEmail, password: authPassword }),
       })

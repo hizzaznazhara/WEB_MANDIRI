@@ -5,6 +5,9 @@ import { AuthService } from './auth.service'
 
 const jwtSecret = process.env.JWT_SECRET
 if (!jwtSecret) throw new Error('JWT_SECRET belum diatur di backend/.env.')
+if (process.env.NODE_ENV === 'production' && jwtSecret.length < 32) {
+  throw new Error('JWT_SECRET production harus berisi minimal 32 karakter acak.')
+}
 
 @Module({
   imports: [
