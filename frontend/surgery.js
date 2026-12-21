@@ -1,3 +1,5 @@
+const toolImages = import.meta.glob('./img/tools/*.png', { eager: true, import: 'default' });
+
 const diagnoses = [
   { id: 'broken-arm', name: 'Broken Arm', type: 'Diagnosis', level: 'EASY', detail: 'The patient is bleeding slightly and has one broken bone.', note: 'Repair the bone with a Splint, then stop the bleeding with Stitches.', blood: 1, broken: 1, goal: 0, bones: true },
   { id: 'broken-leg', name: 'Broken Leg', type: 'Diagnosis', level: 'MEDIUM', detail: 'The patient is bleeding slightly, with one broken and one shattered bone.', note: 'Put the patient to sleep. Make one incision, use Pins, close it with Stitches, then use a Splint.', blood: 1, broken: 1, shattered: 1, goal: 1, bones: true },
@@ -81,10 +83,13 @@ function render() {
   const icons = { defibrillator: 'defibrillator', sponge: 'sponge', anesthetic: 'anesthetic', stitches: 'stitches', scalpel: 'scalpel', ultrasound: 'ultrasound', antiseptic: 'antiseptic', labkit: 'lab-kit', antibiotics: 'antibiotics', transfusion: 'transfusion', splint: 'splint', pins: 'pins', clamp: 'clamp' };
   const available = availableTools();
   const emptyTrayMessage = finished ? 'Surgery complete.' : canFix ? 'Press “Fix It” to continue.' : 'No tools are currently available.';
-  $('#tools-grid').innerHTML = available.length ? available.map(([id, name, art, description]) => `
+  $('#tools-grid').innerHTML = available.length ? available.map(([id, name, art, description]) => {
+    const iconSrc = toolImages[`./img/tools/${icons[id]}.png`] ?? `img/tools/${icons[id]}.png`;
+    return `
     <button class="tool-card" type="button" data-tool="${id}" title="${name}: ${description}" aria-label="${name}" ${finished ? 'disabled' : ''}>
-      <img src="img/tools/${icons[id]}.png" alt="${name}" width="80" height="80">
-    </button>`).join('') : `<p class="empty-tray">${emptyTrayMessage}</p>`;
+      <img src="${iconSrc}" alt="${name}" width="80" height="80">
+    </button>`;
+  }).join('') : `<p class="empty-tray">${emptyTrayMessage}</p>`;
   document.querySelectorAll('.tool-card').forEach(button => button.addEventListener('click', () => useTool(button.dataset.tool)));
   document.querySelectorAll('.case-card').forEach(button => button.classList.toggle('active', button.dataset.diagnosis === selected.id));
 }
