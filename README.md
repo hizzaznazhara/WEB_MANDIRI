@@ -99,10 +99,10 @@ Isi `JWT_SECRET` di `backend/.env` dengan secret acak yang panjang. Untuk menera
 ## Task Planner (Modul 15)
 
 - `GET /api/v1/tasks`, `POST /api/v1/tasks`, `PATCH /api/v1/tasks/:id`, dan `DELETE /api/v1/tasks/:id` memerlukan JWT Bearer. Data task dibatasi ke pemilik akun.
-- `POST /api/v1/ai/task-draft` menerima `{ "description": "..." }` dan mengembalikan draf `{ "title": "...", "description": "..." }` melalui Groq. Isi `GROQ_API_KEY` dan opsional `GROQ_MODEL` di backend.
+- `POST /api/v1/ai/task-draft` menerima `{ "description": "..." }` dan mengembalikan draf `{ "title": "...", "description": "..." }` melalui Gemini. Endpoint memakai `GEMINI_API_KEY` dan `GEMINI_MODEL` yang sama dengan fitur Villain.
 - Frontend task planner tersedia pada `/tasks`; `/login` dan `/register` juga diarahkan ke halaman task planner oleh `frontend/vercel.json`.
 - Model `Task` dan migrasi additive ada di `backend/prisma/schema.prisma` serta `backend/prisma/migrations/20261223000000_add_tasks/`. Project memakai Prisma 7: `prisma.config.ts` memilih `DIRECT_URL`, lalu fallback `DATABASE_URL_UNPOOLED` dan `DATABASE_URL` untuk CLI migrasi. API tetap memakai `DATABASE_URL`.
-- Untuk Render, pilih Root Directory `backend`, Build Command `npm install && npm run build && npm run db:migrate:deploy`, dan Start Command `npm run start:prod`. Isi `DATABASE_URL` dengan URL pooled, `DIRECT_URL` dengan URL Neon direct, `JWT_SECRET`, `CORS_ORIGIN`, `GROQ_API_KEY`, serta `GEMINI_API_KEY` untuk fitur Villain yang sudah ada. Jangan set `PORT` manual.
+- Untuk Render, pilih Root Directory `backend`, Build Command `npm install && npm run build && npm run db:migrate:deploy`, dan Start Command `npm run start:prod`. Isi `DATABASE_URL` dengan URL pooled, `DIRECT_URL` dengan URL Neon direct, `JWT_SECRET`, `CORS_ORIGIN`, dan `GEMINI_API_KEY`. Jangan set `PORT` manual.
 - Untuk Vercel, pilih Root Directory `frontend`, Output Directory `dist`, dan set `VITE_API_URL` ke origin backend HTTPS tanpa slash akhir. Perubahan env Vite memerlukan redeploy.
 
 ## Struktur backend
