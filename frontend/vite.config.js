@@ -17,6 +17,7 @@ export default defineConfig({
         surgery: resolve(import.meta.dirname, 'surgery.html'),
         crime: resolve(import.meta.dirname, 'crime.html'),
         feedback: resolve(import.meta.dirname, 'form.html'),
+        tasks: resolve(import.meta.dirname, 'tasks.html'),
       },
     },
   },

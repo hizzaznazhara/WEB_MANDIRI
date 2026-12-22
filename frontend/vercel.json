@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/(login|register|tasks)(/.*)?", "destination": "/tasks.html" },
+    { "source": "/((?!.*\\..*).*)", "destination": "/index.html" }
+  ]
+}

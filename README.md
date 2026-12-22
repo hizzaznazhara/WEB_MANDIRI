@@ -96,6 +96,15 @@ Request REST Client tersedia di [`backend/villains.http`](backend/villains.http)
 
 Isi `JWT_SECRET` di `backend/.env` dengan secret acak yang panjang. Untuk menerapkan tabel users pada database lokal, jalankan `npx prisma migrate dev` dari folder `backend`, lalu mulai API dan frontend seperti langkah di atas. Panduan screenshot dan naskah penjelasan singkat ada di [`docs/screenshots/Tugas11/README.md`](docs/screenshots/Tugas11/README.md). Contoh request tersedia di [`backend/auth.http`](backend/auth.http) dan [`backend/villains.http`](backend/villains.http).
 
+## Task Planner (Modul 15)
+
+- `GET /api/v1/tasks`, `POST /api/v1/tasks`, `PATCH /api/v1/tasks/:id`, dan `DELETE /api/v1/tasks/:id` memerlukan JWT Bearer. Data task dibatasi ke pemilik akun.
+- `POST /api/v1/ai/task-draft` menerima `{ "description": "..." }` dan mengembalikan draf `{ "title": "...", "description": "..." }` melalui Groq. Isi `GROQ_API_KEY` dan opsional `GROQ_MODEL` di backend.
+- Frontend task planner tersedia pada `/tasks`; `/login` dan `/register` juga diarahkan ke halaman task planner oleh `frontend/vercel.json`.
+- Model `Task` dan migrasi additive ada di `backend/prisma/schema.prisma` serta `backend/prisma/migrations/20261223000000_add_tasks/`. Project memakai Prisma 7: `prisma.config.ts` memilih `DIRECT_URL`, lalu fallback `DATABASE_URL_UNPOOLED` dan `DATABASE_URL` untuk CLI migrasi. API tetap memakai `DATABASE_URL`.
+- Untuk Render, pilih Root Directory `backend`, Build Command `npm install && npm run build && npm run db:migrate:deploy`, dan Start Command `npm run start:prod`. Isi `DATABASE_URL` dengan URL pooled, `DIRECT_URL` dengan URL Neon direct, `JWT_SECRET`, `CORS_ORIGIN`, `GROQ_API_KEY`, serta `GEMINI_API_KEY` untuk fitur Villain yang sudah ada. Jangan set `PORT` manual.
+- Untuk Vercel, pilih Root Directory `frontend`, Output Directory `dist`, dan set `VITE_API_URL` ke origin backend HTTPS tanpa slash akhir. Perubahan env Vite memerlukan redeploy.
+
 ## Struktur backend
 
 | Path | Peran |

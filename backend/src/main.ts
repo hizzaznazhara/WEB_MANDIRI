@@ -10,12 +10,12 @@ async function bootstrap() {
   app.use(helmet())
   app.setGlobalPrefix('api/v1')
 
-  const configuredOrigins = process.env.FRONTEND_URL
+  const configuredOrigins = (process.env.CORS_ORIGIN ?? process.env.FRONTEND_URL)
     ?.split(',')
     .map((origin) => origin.trim())
     .filter(Boolean)
   if (process.env.NODE_ENV === 'production' && !configuredOrigins?.length) {
-    throw new Error('FRONTEND_URL wajib diatur di production (pisahkan beberapa origin dengan koma).')
+    throw new Error('CORS_ORIGIN wajib diatur di production (pisahkan beberapa origin dengan koma).')
   }
   if (process.env.NODE_ENV === 'production' && !process.env.GEMINI_API_KEY?.trim()) {
     throw new Error('GEMINI_API_KEY wajib diatur di production agar fitur draf AI tersedia.')
